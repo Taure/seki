@@ -135,6 +135,27 @@ seki:reset(api_limit, UserId).
 seki:delete_limiter(api_limit).
 ```
 
+## Testing Without Sleeping
+
+A test that waits for tokens to refill does not have to sleep. The `clock`
+option names the module the limiter reads the time from, `erlang` unless
+given. Any module with `monotonic_time/1` works; `proctor_clock` from
+[proctor](https://hex.pm/packages/proctor) is one the test moves forward:
+
+```erlang
+refill_test() ->
+    ok = proctor_clock:start(),
+    ok = seki:new_limiter(refill, #{
+        algorithm => token_bucket, limit => 10, window => 100, clock => proctor_clock
+    }),
+    [{allow, _} = seki:check(refill, key) || _ <- lists:seq(1, 10)],
+    {deny, _} = seki:check(refill, key),
+    ok = proctor_clock:advance(100),
+    {allow, _} = seki:check(refill, key).
+```
+
+The periodic cleanup of old keys runs on real time whatever the clock.
+
 ## Distributed Rate Limiting
 
 For multi-node deployments, use the `pg`-based backend for eventually consistent

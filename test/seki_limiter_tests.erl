@@ -44,6 +44,7 @@ token_bucket_test_() ->
         {"remaining decreases with each request", fun token_bucket_remaining/0},
         {"reset is positive", fun token_bucket_reset/0},
         {"refills tokens over time", fun token_bucket_refill/0},
+        {"a token comes back exactly one interval later", fun token_bucket_refill_on_time/0},
         {"inspect when depleted returns deny", fun token_bucket_inspect_depleted/0},
         {"burst defaults to limit", fun token_bucket_burst_default/0}
     ]}.
@@ -112,18 +113,37 @@ token_bucket_reset() ->
     ?assert(Reset >= 0),
     seki:delete_limiter(tb_rst).
 
+token_bucket_refill_on_time() ->
+    ok = proctor_clock:start(),
+    ok = seki:new_limiter(tb_on_time, #{
+        algorithm => token_bucket,
+        limit => 1,
+        window => 100,
+        burst => 1,
+        clock => proctor_clock
+    }),
+    {allow, _} = seki:check(tb_on_time, key1),
+    {deny, #{retry_after := 100}} = seki:check(tb_on_time, key1),
+    ok = proctor_clock:advance(99),
+    {deny, #{retry_after := 1}} = seki:check(tb_on_time, key1),
+    ok = proctor_clock:advance(1),
+    {allow, _} = seki:check(tb_on_time, key1),
+    seki:delete_limiter(tb_on_time).
+
 token_bucket_refill() ->
+    ok = proctor_clock:start(),
     ok = seki:new_limiter(tb_refill, #{
         algorithm => token_bucket,
         limit => 10,
         window => 100,
-        burst => 10
+        burst => 10,
+        clock => proctor_clock
     }),
     %% Consume all tokens
     lists:foreach(fun(_) -> seki:check(tb_refill, key1) end, lists:seq(1, 10)),
     {deny, _} = seki:check(tb_refill, key1),
     %% Wait for refill
-    timer:sleep(120),
+    ok = proctor_clock:advance(120),
     {allow, _} = seki:check(tb_refill, key1),
     seki:delete_limiter(tb_refill).
 
@@ -259,16 +279,18 @@ sliding_window_inspect_deny() ->
     seki:delete_limiter(sw_insp_d).
 
 sliding_window_rollover() ->
+    ok = proctor_clock:start(),
     ok = seki:new_limiter(sw_roll, #{
         algorithm => sliding_window,
         limit => 2,
-        window => 50
+        window => 50,
+        clock => proctor_clock
     }),
     {allow, _} = seki:check(sw_roll, key1),
     {allow, _} = seki:check(sw_roll, key1),
     {deny, _} = seki:check(sw_roll, key1),
     %% Wait for two full windows to pass (prev window must expire too)
-    timer:sleep(200),
+    ok = proctor_clock:advance(200),
     {allow, _} = seki:check(sw_roll, key1),
     seki:delete_limiter(sw_roll).
 
@@ -360,15 +382,17 @@ gcra_inspect_deny() ->
     seki:delete_limiter(gcra_insp_d).
 
 gcra_recovery() ->
+    ok = proctor_clock:start(),
     ok = seki:new_limiter(gcra_rec, #{
         algorithm => gcra,
         limit => 2,
-        window => 100
+        window => 100,
+        clock => proctor_clock
     }),
     {allow, _} = seki:check(gcra_rec, key1),
     {allow, _} = seki:check(gcra_rec, key1),
     {deny, _} = seki:check(gcra_rec, key1),
-    timer:sleep(120),
+    ok = proctor_clock:advance(120),
     {allow, _} = seki:check(gcra_rec, key1),
     seki:delete_limiter(gcra_rec).
 
@@ -423,16 +447,18 @@ leaky_bucket_remaining() ->
     seki:delete_limiter(lb_rem).
 
 leaky_bucket_drain() ->
+    ok = proctor_clock:start(),
     ok = seki:new_limiter(lb_drain, #{
         algorithm => leaky_bucket,
         limit => 5,
-        window => 100
+        window => 100,
+        clock => proctor_clock
     }),
     %% Fill the bucket
     lists:foreach(fun(_) -> seki:check(lb_drain, key1) end, lists:seq(1, 5)),
     {deny, _} = seki:check(lb_drain, key1),
     %% Wait for drain
-    timer:sleep(120),
+    ok = proctor_clock:advance(120),
     {allow, _} = seki:check(lb_drain, key1),
     seki:delete_limiter(lb_drain).
 
@@ -860,7 +886,8 @@ invalid_options_are_refused() ->
             {burst, big},
             {backend, ~"seki_backend_ets"},
             {backend_opts, []},
-            {allow_non_atomic, yes}
+            {allow_non_atomic, yes},
+            {clock, ~"erlang"}
         ]
     ],
     [
