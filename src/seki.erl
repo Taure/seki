@@ -106,7 +106,8 @@ health checker: any term but a pid.
     burst => pos_integer(),
     backend => module(),
     backend_opts => map(),
-    allow_non_atomic => boolean()
+    allow_non_atomic => boolean(),
+    clock => module()
 }.
 
 -type breaker_opts() :: #{
@@ -154,6 +155,11 @@ Returns `{error, already_registered}` if the name is taken, and
 concurrent checks of one key can exceed the limit; pass
 `allow_non_atomic => true` to use it anyway.
 
+`clock` names the module `check/2,3` and `inspect/2,3` read the time from
+with `Clock:monotonic_time(millisecond)`. It is `erlang` unless given; a
+test can pass a virtual clock such as `proctor_clock` and move time instead
+of sleeping.
+
 The options are checked first: one of the wrong kind returns
 `{error, {invalid_option, Key}}`, and a missing `algorithm`, `limit` or
 `window` returns `{error, {missing_option, Key}}`. A backend that cannot
@@ -176,8 +182,9 @@ Raises `{limiter_not_found, Name}` if no limiter has this name.
 """.
 -spec check(limiter_name(), key(), pos_integer()) -> check_result().
 check(Name, Key, Cost) ->
-    {Algorithm, Backend, BackendState, Config} = seki_limiter_registry:lookup(Name),
-    Now = erlang:monotonic_time(millisecond),
+    {Algorithm, Backend, BackendState, #{clock := Clock} = Config} =
+        seki_limiter_registry:lookup(Name),
+    Now = Clock:monotonic_time(millisecond),
     Result = seki_algorithm:check(Algorithm, Backend, BackendState, Key, Cost, Now, Config),
     emit_check_telemetry(Name, Key, Cost, Result),
     Result.
@@ -190,8 +197,9 @@ inspect(Name, Key) ->
 -doc "Non-destructive check with a custom cost.".
 -spec inspect(limiter_name(), key(), pos_integer()) -> check_result().
 inspect(Name, Key, Cost) ->
-    {Algorithm, Backend, BackendState, Config} = seki_limiter_registry:lookup(Name),
-    Now = erlang:monotonic_time(millisecond),
+    {Algorithm, Backend, BackendState, #{clock := Clock} = Config} =
+        seki_limiter_registry:lookup(Name),
+    Now = Clock:monotonic_time(millisecond),
     seki_algorithm:inspect(Algorithm, Backend, BackendState, Key, Cost, Now, Config).
 
 -doc "Reset the rate limit state for a key.".

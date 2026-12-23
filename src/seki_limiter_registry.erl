@@ -29,7 +29,8 @@
     {burst, pos_integer},
     {backend, atom},
     {backend_opts, options},
-    {allow_non_atomic, boolean}
+    {allow_non_atomic, boolean},
+    {clock, atom}
 ]).
 
 -record(limiter, {
@@ -149,7 +150,9 @@ start_limiter(Name, Backend, Opts) ->
     Limiter = #{algorithm => Algorithm, window => maps:get(window, Opts)},
     try Backend:init(BackendOpts#{seki_limiter => Limiter}) of
         {ok, BackendState} ->
-            Config = (build_config(Algorithm, Opts))#{atomic => is_atomic(Backend)},
+            Config = (build_config(Algorithm, Opts))#{
+                atomic => is_atomic(Backend), clock => maps:get(clock, Opts, erlang)
+            },
             true = ets:insert(?REGISTRY_TAB, #limiter{
                 name = Name,
                 algorithm = Algorithm,
