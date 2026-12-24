@@ -110,9 +110,11 @@ reset(Name) ->
 %% gen_statem callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 callback_mode() ->
     state_functions.
 
+-doc false.
 init({Name, Opts}) ->
     DefaultClassifier = fun
         ({error, _}) -> true;
@@ -151,6 +153,7 @@ init({Name, Opts}) ->
 %% CLOSED state
 %%----------------------------------------------------------------------
 
+-doc false.
 closed({call, From}, {call, Fun}, Data) ->
     #data{name = Name, slow_call_duration = SlowDuration, error_classifier = Classifier} = Data,
     Start = erlang:monotonic_time(millisecond),
@@ -188,6 +191,7 @@ closed(EventType, Event, _Data) ->
 %% OPEN state
 %%----------------------------------------------------------------------
 
+-doc false.
 open({call, From}, {call, _Fun}, #data{name = Name}) ->
     emit_call_telemetry(Name, open, rejected, 0),
     {keep_state_and_data, [{reply, From, {error, circuit_open}}]};
@@ -209,6 +213,7 @@ open(EventType, Event, _Data) ->
 %% HALF_OPEN state
 %%----------------------------------------------------------------------
 
+-doc false.
 half_open({call, From}, {call, Fun}, Data) ->
     #data{
         name = Name,
@@ -279,6 +284,7 @@ half_open(cast, reset, Data) ->
 half_open(EventType, Event, _Data) ->
     unexpected(EventType, Event).
 
+-doc false.
 terminate(_Reason, _State, _Data) ->
     ok.
 

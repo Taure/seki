@@ -17,6 +17,7 @@ Inspired by Google's "The Tail at Scale" paper.
     race/3
 ]).
 
+-doc "Options for `race/2,3`: `delay` in milliseconds before each backup, and `max_extra` backups at most.".
 -type hedge_opts() :: #{
     delay => pos_integer(),
     max_extra => pos_integer()

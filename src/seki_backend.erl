@@ -56,24 +56,33 @@ process elsewhere, as `seki_backend_pg` does its gossip process. And an
 against the limiters that exist are not held up.
 """.
 
+-doc "Create the backend's state from the limiter's `backend_opts`.".
 -callback init(Opts :: map()) -> {ok, State :: term()} | {error, Reason :: term()}.
 
+-doc "Read the value of `Key`.".
 -callback get(State :: term(), Key :: term()) -> {ok, Value :: term()} | not_found.
 
+-doc "Write the value of `Key`.".
 -callback put(State :: term(), Key :: term(), Value :: term()) -> ok.
 
+-doc "Atomically replace the value of `Key` with `Fun(Old)`, `Old` being `Default` when there is none.".
 -callback update(State :: term(), Key :: term(), Fun :: fun((term()) -> term()), Default :: term()) ->
     {ok, NewValue :: term()}.
 
+-doc "Apply `Step` to `Key` atomically; see Atomic checks above.".
 -callback atomic_update(State :: term(), Key :: term(), Step :: {module(), atom(), [term()]}) ->
     {ok, Result :: term()} | {error, contention}.
 
+-doc "Delete `Key`.".
 -callback delete(State :: term(), Key :: term()) -> ok.
 
+-doc "Delete the keys not seen for `OlderThan` milliseconds; see Cleanup above.".
 -callback cleanup(State :: term(), OlderThan :: integer()) -> ok.
 
+-doc "Delete the keys of a `gcra` limiter whose time has passed; see Cleanup above.".
 -callback cleanup_arrivals(State :: term()) -> ok.
 
+-doc "Release the backend's state when its limiter is deleted or seki stops.".
 -callback terminate(State :: term()) -> ok.
 
 -optional_callbacks([atomic_update/3, cleanup_arrivals/1]).

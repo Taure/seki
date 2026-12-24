@@ -93,12 +93,17 @@ The name of a limiter, breaker, bulkhead, load shedder, adaptive limiter or
 health checker: any term but a pid.
 """.
 -type name() :: term().
+-doc "The name of a rate limiter.".
 -type limiter_name() :: name().
+-doc "The name of a circuit breaker.".
 -type breaker_name() :: name().
+-doc "What a limiter counts requests against, such as a user id or an IP address: any term.".
 -type key() :: term().
 
+-doc "A rate limiting algorithm; `m:seki_algorithm` compares them.".
 -type algorithm() :: token_bucket | sliding_window | gcra | leaky_bucket.
 
+-doc "Options for `new_limiter/2`. `limit` requests are allowed per `window` milliseconds.".
 -type limiter_opts() :: #{
     algorithm := algorithm(),
     limit := pos_integer(),
@@ -110,6 +115,7 @@ health checker: any term but a pid.
     clock => module()
 }.
 
+-doc "Options for `new_breaker/2`. Thresholds are percentages, durations milliseconds.".
 -type breaker_opts() :: #{
     window_type => count | time,
     window_size => pos_integer(),
@@ -121,10 +127,20 @@ health checker: any term but a pid.
     error_classifier => fun((term()) -> boolean())
 }.
 
+-doc """
+The answer of `check/2,3` and `inspect/2,3`: `allow` with the requests left
+and `reset` in milliseconds, or `deny` with the milliseconds to wait before
+retrying.
+""".
 -type check_result() ::
     {allow, #{remaining := non_neg_integer(), reset := non_neg_integer()}}
     | {deny, #{retry_after := non_neg_integer()}}.
 
+-doc """
+The result of `call/2,3`: `{ok, Result}` with whatever the function returned,
+`{error, circuit_open}` when the breaker did not run it, or
+`{error, {Class, Reason, Stacktrace}}` when it raised.
+""".
 -type call_result() ::
     {ok, term()}
     | {error, circuit_open}

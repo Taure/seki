@@ -39,10 +39,14 @@ Two algorithms:
     terminate/2
 ]).
 
+-doc "How the limit adapts: `aimd` or `gradient`.".
 -type algorithm() :: aimd | gradient.
+-doc "How a request acquired with `acquire/1` ended, given to `release/2`.".
 -type outcome() :: ok | error | timeout | drop.
+-doc "An exception raised by the function given to `call/2,3`.".
 -type raised() :: {error | exit | throw, Reason :: term(), erlang:stacktrace()}.
 
+-doc "Options for `start_link/2`.".
 -type opts() :: #{
     algorithm => algorithm(),
     min_limit => pos_integer(),
@@ -168,6 +172,7 @@ status_reply(#{current_limit := Limit, in_flight := InFlight, available := Avail
 %% gen_server callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 init({Name, Opts}) ->
     Algorithm = maps:get(algorithm, Opts, aimd),
     InitialLimit = maps:get(initial_limit, Opts, 20),
@@ -189,6 +194,7 @@ init({Name, Opts}) ->
     },
     {ok, State}.
 
+-doc false.
 handle_call({acquire, Pid}, _From, State) when is_pid(Pid) ->
     #state{in_flight = InFlight, current_limit = Limit} = State,
     case InFlight < trunc(Limit) of
@@ -229,6 +235,7 @@ handle_call(Request, _From, State) ->
     ok = seki_unexpected:dropped(?MODULE, call, Request),
     {reply, {error, unknown}, State}.
 
+-doc false.
 handle_cast({release, Pid, Outcome}, State) ->
     case find_monitor_by_pid(Pid, State#state.monitors) of
         {ok, MonRef, StartTime} ->
@@ -251,6 +258,7 @@ handle_cast(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, cast, Message),
     {noreply, State}.
 
+-doc false.
 handle_info({'DOWN', MonRef, process, Pid, Reason}, State) ->
     case State#state.monitors of
         #{MonRef := {_Holder, StartTime}} = Monitors ->
@@ -277,6 +285,7 @@ handle_info(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, info, Message),
     {noreply, State}.
 
+-doc false.
 terminate(_Reason, _State) ->
     ok.
 

@@ -48,6 +48,7 @@ teardown() ->
 %% Telemetry Handlers (exported for telemetry:attach)
 %%----------------------------------------------------------------------
 
+-doc false.
 -spec handle_rate_limit(
     telemetry:event_name(),
     telemetry:event_measurements(),
@@ -81,6 +82,7 @@ handle_rate_limit(Event, Measurements, Metadata, _Config) ->
             )
     end.
 
+-doc false.
 -spec handle_breaker_state_change(
     telemetry:event_name(),
     telemetry:event_measurements(),
@@ -115,6 +117,7 @@ handle_breaker_state_change(_Event, Measurements, Metadata, _Config) ->
             )
     end.
 
+-doc false.
 -spec handle_breaker_call(
     telemetry:event_name(),
     telemetry:event_measurements(),
@@ -149,6 +152,7 @@ handle_breaker_call(_Event, Measurements, Metadata, _Config) ->
             )
     end.
 
+-doc false.
 -spec handle_retry(
     telemetry:event_name(),
     telemetry:event_measurements(),
@@ -181,6 +185,7 @@ handle_retry(Event, Measurements, Metadata, _Config) ->
             )
     end.
 
+-doc false.
 -spec handle_bulkhead(
     telemetry:event_name(),
     telemetry:event_measurements(),

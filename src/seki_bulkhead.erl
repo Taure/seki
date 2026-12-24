@@ -117,6 +117,7 @@ status_reply(#{current := Current, max := Max, available := Available}) when
 %% gen_server callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 init({Name, Opts}) ->
     MaxConcurrent = maps:get(max_concurrent, Opts, 10),
     Counter = atomics:new(1, [{signed, false}]),
@@ -127,6 +128,7 @@ init({Name, Opts}) ->
         monitors = #{}
     }}.
 
+-doc false.
 handle_call({acquire, Pid}, _From, #state{counter = Counter, max_concurrent = Max} = State) when
     is_pid(Pid)
 ->
@@ -157,12 +159,14 @@ handle_call(Request, _From, State) ->
     ok = seki_unexpected:dropped(?MODULE, call, Request),
     {reply, {error, unknown}, State}.
 
+-doc false.
 handle_cast({release, Pid}, State) ->
     {noreply, do_release_by_pid(Pid, State)};
 handle_cast(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, cast, Message),
     {noreply, State}.
 
+-doc false.
 handle_info({'DOWN', MonRef, process, Pid, Reason}, State) ->
     case State#state.monitors of
         #{MonRef := _Holder} = Monitors ->
@@ -186,6 +190,7 @@ handle_info(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, info, Message),
     {noreply, State}.
 
+-doc false.
 terminate(_Reason, _State) ->
     ok.
 
