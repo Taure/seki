@@ -48,8 +48,11 @@ Compatible with Kubernetes liveness/readiness/startup probes via
     terminate/2
 ]).
 
+-doc "The state of a check or of the whole checker.".
 -type health() :: healthy | degraded | unhealthy.
+-doc "What a check returns: its state and details.".
 -type check_result() :: {health(), map()}.
+-doc "A check registered with `register_check/3,4`.".
 -type check_fun() :: fun(() -> check_result()).
 
 -export_type([health/0, check_result/0, check_fun/0]).
@@ -158,6 +161,7 @@ status(Name) ->
 %% gen_server callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 init({Name, Opts}) ->
     VMChecks = maps:get(vm_checks, Opts, true),
     Interval = maps:get(check_interval, Opts, 10000),
@@ -171,6 +175,7 @@ init({Name, Opts}) ->
     schedule_check(Interval),
     {ok, State}.
 
+-doc false.
 handle_call({register, CheckName, Fun, Critical}, _From, State) when is_boolean(Critical) ->
     Check = #check{
         name = CheckName,
@@ -202,10 +207,12 @@ handle_call(Request, _From, State) ->
     ok = seki_unexpected:dropped(?MODULE, call, Request),
     {reply, {error, unknown}, State}.
 
+-doc false.
 handle_cast(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, cast, Message),
     {noreply, State}.
 
+-doc false.
 handle_info(run_checks, State) ->
     {_, NewState} = run_all_checks(State),
     schedule_check(State#state.check_interval),
@@ -214,6 +221,7 @@ handle_info(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, info, Message),
     {noreply, State}.
 
+-doc false.
 terminate(_Reason, _State) ->
     ok.
 

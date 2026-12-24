@@ -54,9 +54,11 @@ Used internally by `seki_backend_pg`.
 %% API
 %%----------------------------------------------------------------------
 
+-doc false.
 start_link(Opts) ->
     gen_server:start_link(?MODULE, Opts, []).
 
+-doc false.
 stop(Pid) ->
     gen_server:stop(Pid).
 
@@ -67,6 +69,7 @@ stop(Pid) ->
 %% Whose scope it is was settled when the limiter was made, and comes with
 %% the arguments, so a gossip process that is started again while a scope of
 %% the application is down does not start that scope: it waits for it.
+-doc false.
 init(#{scope := Scope, group := Group, tab := Tab, interval := Interval} = Opts) ->
     Own = maps:get(own_scope, Opts, true),
     State = #state{
@@ -114,10 +117,12 @@ init(#{scope := Scope, group := Group, tab := Tab, interval := Interval} = Opts)
             {ok, rejoined(State#state{owner_monitor = owner_monitor(Opts)})}
     end.
 
+-doc false.
 handle_call(Request, _From, State) ->
     ok = seki_unexpected:dropped(?MODULE, call, Request),
     {reply, {error, unknown}, State}.
 
+-doc false.
 handle_cast(
     {seki_gossip, ?GOSSIP_VERSION, Algorithm, Entries}, #state{algorithm = Algorithm} = State
 ) when
@@ -129,6 +134,7 @@ handle_cast(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, cast, Message),
     {noreply, State}.
 
+-doc false.
 handle_info(gossip, #state{interval = Interval} = State) ->
     broadcast_state(State),
     schedule_gossip(Interval),
@@ -153,6 +159,7 @@ handle_info(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, info, Message),
     {noreply, State}.
 
+-doc false.
 terminate(Reason, #state{scope = Scope, group = Group}) ->
     ?LOG_INFO(
         #{msg => gossip_leaving, scope => Scope, group => seki_name:label(Group), reason => Reason},
@@ -260,6 +267,7 @@ shift_bucket({Amount, Timestamp}, By) when is_number(Amount), is_number(Timestam
 shift_bucket(_Value, _By) ->
     skip.
 
+-doc false.
 merge_entries_for_test(Tab, Entries) ->
     merge_entries(Tab, Entries, undefined).
 

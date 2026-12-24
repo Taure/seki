@@ -76,6 +76,7 @@ the gossip process is linked to the caller of `init/1`.
 %% Backend callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 init(Opts) ->
     Kinds = [{scope, atom}, {table_name, atom}, {gossip_interval, interval}],
     case seki_options:check(Opts, Kinds) of
@@ -83,27 +84,35 @@ init(Opts) ->
         {error, Reason} -> {error, Reason}
     end.
 
+-doc false.
 get(#state{local_tab = Tab}, Key) ->
     seki_ets:lookup(Tab, Key).
 
+-doc false.
 put(#state{local_tab = Tab}, Key, Value) ->
     seki_ets:insert(Tab, Key, Value).
 
+-doc false.
 update(#state{local_tab = Tab}, Key, Fun, Default) ->
     seki_ets:update(Tab, Key, Fun, Default).
 
+-doc false.
 atomic_update(#state{local_tab = Tab}, Key, Step) ->
     seki_ets:atomic_update(Tab, Key, Step).
 
+-doc false.
 delete(#state{local_tab = Tab}, Key) ->
     seki_ets:delete(Tab, Key).
 
+-doc false.
 cleanup(#state{local_tab = Tab}, OlderThan) ->
     seki_ets:cleanup(Tab, OlderThan).
 
+-doc false.
 cleanup_arrivals(#state{local_tab = Tab}) ->
     seki_ets:cleanup_arrivals(Tab).
 
+-doc false.
 terminate(#state{local_tab = Tab, gossip_pid = GossipPid}) ->
     ?LOG_INFO(#{msg => distributed_backend_stopping}, #{domain => [seki]}),
     ok = seki_gossip_sup:stop_gossip(Tab, GossipPid),

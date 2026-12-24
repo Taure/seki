@@ -224,7 +224,7 @@ Implement the `seki_backend` behaviour to store rate limit state in Redis, Mnesi
 or any other store:
 
 ```erlang
--module(my_redis_backend).
+%% my_redis_backend.erl
 -behaviour(seki_backend).
 
 -export([init/1, get/2, put/3, update/4, atomic_update/3, delete/2, cleanup/2, terminate/1]).

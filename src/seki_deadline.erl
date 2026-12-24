@@ -37,7 +37,20 @@ For cross-service propagation, convert to/from HTTP headers using
 %% API
 %%----------------------------------------------------------------------
 
--doc "Set a deadline relative to now (timeout in ms). Takes the tighter of existing and new deadlines.".
+-doc """
+Set a deadline relative to now (timeout in ms). Takes the tighter of existing and new deadlines.
+
+```erlang
+1> seki_deadline:set(5000).
+ok
+2> seki_deadline:set(60000).
+ok
+3> seki_deadline:time_remaining() =< 5000.
+true
+4> seki_deadline:clear().
+ok
+```
+""".
 -spec set(pos_integer()) -> ok.
 set(TimeoutMs) ->
     Deadline = erlang:monotonic_time(millisecond) + TimeoutMs,
@@ -78,7 +91,14 @@ check() ->
             end
     end.
 
--doc "Get the remaining time in milliseconds, or `infinity` if no deadline is set.".
+-doc """
+Get the remaining time in milliseconds, or `infinity` if no deadline is set.
+
+```erlang
+1> seki_deadline:time_remaining().
+infinity
+```
+""".
 -spec time_remaining() -> non_neg_integer() | infinity.
 time_remaining() ->
     case deadline() of
@@ -103,7 +123,16 @@ clear() ->
     erlang:erase(?DEADLINE_KEY),
     ok.
 
--doc "Run a function with a deadline. Clears the deadline after completion.".
+-doc """
+Run a function with a deadline. Clears the deadline after completion.
+
+```erlang
+1> seki_deadline:run(1000, fun() -> seki_deadline:check() end).
+{ok,ok}
+2> seki_deadline:get().
+undefined
+```
+""".
 -spec run(pos_integer(), fun(() -> term())) ->
     {ok, term()} | {error, deadline_exceeded}.
 run(TimeoutMs, Fun) ->
@@ -136,6 +165,11 @@ to_header() ->
 Set a deadline from an HTTP header value (remaining ms as binary).
 
 Anything else, a missing header included, is `{error, invalid_header}`.
+
+```erlang
+1> seki_deadline:from_header(<<"soon">>).
+{error,invalid_header}
+```
 """.
 -spec from_header(term()) -> ok | {error, invalid_header}.
 from_header(Value) when is_binary(Value) ->

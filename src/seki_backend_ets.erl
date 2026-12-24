@@ -25,6 +25,7 @@ For distributed rate limiting, see `seki_backend_pg`.
     terminate/1
 ]).
 
+-doc false.
 init(Opts) ->
     TableName = maps:get(table_name, Opts, seki_limiter_data),
     Tab = ets:new(TableName, [
@@ -34,27 +35,35 @@ init(Opts) ->
     ]),
     {ok, Tab}.
 
+-doc false.
 get(Tab, Key) ->
     seki_ets:lookup(Tab, Key).
 
+-doc false.
 put(Tab, Key, Value) ->
     seki_ets:insert(Tab, Key, Value).
 
+-doc false.
 update(Tab, Key, Fun, Default) ->
     seki_ets:update(Tab, Key, Fun, Default).
 
+-doc false.
 atomic_update(Tab, Key, Step) ->
     seki_ets:atomic_update(Tab, Key, Step).
 
+-doc false.
 delete(Tab, Key) ->
     seki_ets:delete(Tab, Key).
 
+-doc false.
 cleanup(Tab, OlderThan) ->
     seki_ets:cleanup(Tab, OlderThan).
 
+-doc false.
 cleanup_arrivals(Tab) ->
     seki_ets:cleanup_arrivals(Tab).
 
+-doc false.
 terminate(Tab) ->
     ets:delete(Tab),
     ok.

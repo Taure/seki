@@ -30,6 +30,8 @@ denied and `[seki, rate_limit, contention]` is emitted. Backends registered
 with `allow_non_atomic => true` use `get/2` then `put/3` instead.
 """.
 -doc #{since => <<"0.1.0">>}.
+-spec check(seki:algorithm(), module(), term(), seki:key(), pos_integer(), integer(), map()) ->
+    seki:check_result().
 check(Algorithm, Backend, State, Key, Cost, Now, #{atomic := false} = Config) ->
     {Result, Write} = step(Backend:get(State, Key), Algorithm, Cost, Now, Config),
     ok = write(Backend, State, Key, Write),
@@ -166,6 +168,8 @@ step({ok, {Level, LastDrain}}, leaky_bucket, Cost, Now0, #{limit := Limit, windo
 %%----------------------------------------------------------------------
 
 -doc "Non-destructive rate limit check — reads state without consuming. Called by `seki:inspect/3`.".
+-spec inspect(seki:algorithm(), module(), term(), seki:key(), pos_integer(), integer(), map()) ->
+    seki:check_result().
 inspect(token_bucket, Backend, State, Key, Cost, Now, Config) ->
     #{limit := _Limit, window := Window, burst := Burst} = Config,
     RefillRate = Burst / Window,

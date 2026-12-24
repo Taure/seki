@@ -21,9 +21,12 @@ retrying when a deadline is reached.
     run/3
 ]).
 
+-doc "How the delay grows between attempts.".
 -type backoff() :: constant | exponential | linear.
+-doc "How the delay is randomised.".
 -type jitter() :: none | full | equal | decorrelated.
 
+-doc "Options for `run/2,3`. Delays are in milliseconds.".
 -type retry_opts() :: #{
     max_attempts => pos_integer(),
     backoff => backoff(),
@@ -36,7 +39,19 @@ retrying when a deadline is reached.
 
 -export_type([backoff/0, jitter/0, retry_opts/0]).
 
--doc "Run a function with retry. Retries on `{error, _}` by default.".
+-doc """
+Run a function with retry. Retries on `{error, _}` by default.
+
+A result that is not retried is returned as `{ok, Result}`; when the attempts
+run out, the last result is returned as `{error, Result}`.
+
+```erlang
+1> seki_retry:run(fun() -> 42 end, #{}).
+{ok,42}
+2> seki_retry:run(fun() -> {error, down} end, #{max_attempts => 2, base_delay => 1}).
+{error,{error,down}}
+```
+""".
 -spec run(fun(() -> term()), retry_opts()) -> {ok, term()} | {error, term()}.
 run(Fun, Opts) ->
     run(undefined, Fun, Opts).

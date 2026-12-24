@@ -43,8 +43,10 @@ exceeds a target. Priority levels (0-3) control which requests are shed first:
     terminate/2
 ]).
 
+-doc "A request's priority: 0 is never shed, 3 is shed first.".
 -type priority() :: 0 | 1 | 2 | 3.
 
+-doc "Options for `start_link/2`: CoDel `target` and `interval` in milliseconds, capacity, and the shed thresholds of priorities 1 to 3 as percentages of `max_in_flight`.".
 -type opts() :: #{
     %% CoDel parameters
     target => pos_integer(),
@@ -135,6 +137,7 @@ status_reply(Status) when is_map(Status) -> Status.
 %% gen_server callbacks
 %%----------------------------------------------------------------------
 
+-doc false.
 init({Name, Opts}) ->
     State = #state{
         name = Name,
@@ -156,6 +159,7 @@ init({Name, Opts}) ->
     },
     {ok, State}.
 
+-doc false.
 handle_call({admit, Priority}, _From, State) ->
     case should_admit(Priority, State) of
         true ->
@@ -207,6 +211,7 @@ handle_call(Request, _From, State) ->
     ok = seki_unexpected:dropped(?MODULE, call, Request),
     {reply, {error, unknown}, State}.
 
+-doc false.
 handle_cast({complete, DurationMs}, State) when is_number(DurationMs) ->
     {noreply, update_codel(DurationMs, completed(State))};
 handle_cast({complete, _NotADuration}, State) ->
@@ -215,10 +220,12 @@ handle_cast(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, cast, Message),
     {noreply, State}.
 
+-doc false.
 handle_info(Message, State) ->
     ok = seki_unexpected:dropped(?MODULE, info, Message),
     {noreply, State}.
 
+-doc false.
 terminate(_Reason, _State) ->
     ok.
 

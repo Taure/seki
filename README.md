@@ -302,7 +302,7 @@ plugin_info() ->
 ### Circuit Breaker in Controller
 
 ```erlang
--module(my_controller).
+%% my_controller.erl
 -export([index/1]).
 
 index(#{req := _Req}) ->
