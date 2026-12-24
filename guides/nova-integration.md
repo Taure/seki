@@ -199,7 +199,7 @@ Apply plugins to route groups with different settings per group:
 Use circuit breakers in your controllers to protect calls to external services:
 
 ```erlang
--module(user_controller).
+%% user_controller.erl
 -export([index/1, show/1]).
 
 index(#{req := _Req}) ->
